@@ -7,8 +7,9 @@ const PANE = 'session-inbox'
 const SERVER = 'claude-code-remote'
 const POLL_MS = 60_000
 const BOARD_SERVER = 'claude-artifacts'
-const BOARD_SLUG = 'da3df350-4222-4a56-b9cf-7314b564ffb2'
-const BOARD_URL = 'https://claude.ai/artifact/Tx4xSn4YV2hMfDipLq8Hvy'
+// Set from the `board` option (pluginConfigs) when the module registers.
+let boardSlug = ''
+let boardUrl = ''
 
 const snapshot = atom(
   { plugin: 'session-inbox', key: 'snapshot' } as const,
@@ -110,7 +111,7 @@ function parseBoard(text: string): InboxSession[] {
       const row = JSON.parse(l) as BoardRow
       const d = row.data ?? {}
       if (!row.id) continue
-      const link = typeof d.link === 'string' && d.link.startsWith('https://') ? d.link : BOARD_URL
+      const link = typeof d.link === 'string' && d.link.startsWith('https://') ? d.link : boardUrl
       out.push({
         id: `board:${row.id}`,
         title: String(d.title ?? 'Untitled task').slice(0, 120),
@@ -164,8 +165,13 @@ async function refresh($: EngineInterface, notify: boolean) {
     const sessions = parseRows(text).map(toSession).filter(s => s.id)
     // The board is optional: if it cannot be read, the sessions still show.
     let boardError = ''
-    try {
-      const board = await $.mcp.call(BOARD_SERVER, 'db_list', { slug: BOARD_SLUG, collection: 'tasks' })
+    if (boardSlug) try {
+      if (!boardUrl) {
+        const info = await $.mcp.call(BOARD_SERVER, 'get_artifact', { slug: boardSlug })
+        const found = /"url"\s*:\s*"(https:\/\/[^"]+)"/.exec(textOf(info))
+        if (found?.[1]) boardUrl = found[1]
+      }
+      const board = await $.mcp.call(BOARD_SERVER, 'db_list', { slug: boardSlug, collection: 'tasks' })
       const boardText = textOf(board)
       if (board.isError) boardError = boardText.slice(0, 160) || 'task board unavailable'
       else sessions.push(...parseBoard(boardText))
@@ -206,7 +212,11 @@ async function openInbox($: EngineInterface) {
   void refresh($, false)
 }
 
-export const register: Register = on => {
+export const register: Register = (on, options) => {
+  const board = options.board
+  boardSlug = typeof board === 'string' ? board.trim() : ''
+  boardUrl = ''
+
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'inbox',
@@ -295,7 +305,7 @@ export const register: Register = on => {
             {snap.fetchedAt ? `Updated ${age(new Date(snap.fetchedAt).toISOString(), now) || 'just now'}` : 'Loading…'}
           </Text>
           <Box flexDirection="row" gap={1}>
-            <Link href={BOARD_URL}>Task board</Link>
+            {boardUrl ? <Link href={boardUrl}>Task board</Link> : null}
             <Button key="refresh" onPress={() => refresh($, true)}>Refresh</Button>
           </Box>
         </Box>

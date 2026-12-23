@@ -29,7 +29,7 @@ const rows = (bucket: string) => ({
   },
 })
 
-test('groups sessions and pings when one starts waiting on you', async ($, on) => {
+test('groups sessions and pings when one starts waiting on you', { options: { board: 'test-board' } }, async ($, on) => {
   let bucket = 'SESSION_STATUS_BUCKET_WORKING'
   const pings: string[] = []
   on('command.register', () => ({ value: { command: 'inbox' } }))
@@ -71,7 +71,7 @@ test('groups sessions and pings when one starts waiting on you', async ($, on) =
   await ui.unmount()
 })
 
-test('the button row above the prompt shows the count and opens the inbox', async ($, on) => {
+test('the button row above the prompt shows the count and opens the inbox', { options: { board: 'test-board' } }, async ($, on) => {
   const opened: string[] = []
   on('ui.open', (_, e) => {
     opened.push(e.id)

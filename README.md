@@ -34,5 +34,11 @@ claude plugin install session-inbox --marketplace dudsterthegrey/claude-task-mon
 - Claude Code sessions: the `claude-code-remote` MCP server's `list_sessions` tool,
   available in Claude Code cloud sessions.
 - Chats and Cowork: a private task board artifact read with the `claude-artifacts`
-  connector. Its id is `BOARD_SLUG` at the top of `hooks/register.tsx`; point it at
-  your own board.
+  connector. Set the `board` option to your board's slug (UUID): `/config` in a
+  session, or from a shell:
+
+  ```
+  echo '{"board":"<your-board-slug>"}' | claude plugin configure session-inbox@session-inbox --values-stdin
+  ```
+
+  Leave it empty to show Claude Code sessions only.

@@ -3,5 +3,13 @@
   "version": "0.1.0",
   "description": "One inbox for all your Claude sessions (cloud, phone, desktop): what needs you, what is working, what is done",
   "types": "./types/index.d.ts",
-  "license": "MIT"
+  "license": "MIT",
+  "userConfig": {
+    "board": {
+      "type": "string",
+      "title": "Task board",
+      "description": "Slug (UUID) of your task board artifact, where chats and Cowork post status. Leave empty to show Claude Code sessions only.",
+      "default": ""
+    }
+  }
 }
