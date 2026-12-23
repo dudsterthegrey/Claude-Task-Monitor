@@ -1,0 +1,7 @@
+{
+  "name": "session-inbox",
+  "version": "0.1.0",
+  "description": "One inbox for all your Claude sessions (cloud, phone, desktop): what needs you, what is working, what is done",
+  "types": "./types/index.d.ts",
+  "license": "MIT"
+}

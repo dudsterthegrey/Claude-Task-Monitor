@@ -1,0 +1,5 @@
+{
+  "name": "session-inbox",
+  "owner": { "name": "session-inbox" },
+  "plugins": [{ "name": "session-inbox", "source": "./" }]
+}
